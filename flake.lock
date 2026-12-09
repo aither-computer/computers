@@ -3,16 +3,15 @@
     "aither": {
       "flake": false,
       "locked": {
-        "lastModified": 1796787917,
-        "narHash": "sha256-RiTTrK3d/FhjRqevDb1StH9FtnqF1Buu7nCnajSO92E=",
-        "ref": "chriswilliamaddy/ait-48-serve-predictions-from-a-recorded",
-        "rev": "89b63b49985e773b0435dc469d9a5ba4d5b5f1e0",
-        "revCount": 19,
+        "lastModified": 1796788900,
+        "narHash": "sha256-I7GbPW74kxWPwUfXeVgN56BbUrDf4DBo0OU+jq/nfXE=",
+        "ref": "refs/heads/main",
+        "rev": "056ea8a81a72b6b0d262417df4d04ed7648364a6",
+        "revCount": 26,
         "type": "git",
         "url": "ssh://git@github.com/aither-computer/aither.git"
       },
       "original": {
-        "ref": "chriswilliamaddy/ait-48-serve-predictions-from-a-recorded",
         "type": "git",
         "url": "ssh://git@github.com/aither-computer/aither.git"
       }

@@ -57,9 +57,9 @@ history and change (rotate) the secret.
   `template/cluster.toml`, and a file in `tests/bad/`.
 - Nix reads only the files in git. Run `git add` before an evaluation of a
   new file. The CLI adds new cluster files itself.
-- The `aither` input follows the aither branch of the console
-  (`chriswilliamaddy/ait-48-serve-predictions-from-a-recorded`, on top of the pg, notebook, track and console branches and notebook-server)
-  until the aither pull requests merge. Then change it to `main`.
+- The `aither` input follows aither `main`. A change in an aither pull
+  request reaches the machines after it merges: `nix flake update aither`,
+  then a deploy. Do not pin a branch: merged branches are deleted.
 - The notebook server, the console and the package layout come from the
   aither repository (`~/projects/aither/aither`). A change of their flags,
   ports or folders needs a change in `modules/notebook.nix`, `pkgs/` and
