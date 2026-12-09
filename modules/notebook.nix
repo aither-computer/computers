@@ -33,14 +33,16 @@ in
 lib.mkIf isMain {
   # The workspace has the layout of the aither repository. Thus a notebook
   # in notebooks/ imports a package as ../tensor/tensor.bend, as the
-  # examples of aither do.
+  # examples of aither do. The packages are copies, made again at each
+  # boot and switch (C+): bend 2.0.37 refuses an import ../x/y.bend that
+  # resolves into /nix/store ("the hub's files import the hub's").
   systemd.tmpfiles.settings."20-aither-workspace" = {
     ${workspace}.d = owned;
     "${workspace}/notebooks".d = owned;
   }
   // lib.listToAttrs (
     map (
-      p: lib.nameValuePair "${workspace}/${p}" { "L+".argument = "${pkgs.aither}/share/aither/${p}"; }
+      p: lib.nameValuePair "${workspace}/${p}" { "C+".argument = "${pkgs.aither}/share/aither/${p}"; }
     ) pkgs.aither.packages
   );
 

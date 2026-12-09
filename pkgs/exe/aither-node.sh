@@ -97,10 +97,15 @@ share_client() {
 notebook() {
   as_aither mkdir -p "$WORKSPACE/notebooks"
   as_aither chmod 0750 "$WORKSPACE" "$WORKSPACE/notebooks"
-  local p
+  # The packages are copies, made again at each apply: bend 2.0.37 refuses
+  # an import ../x/y.bend that resolves into /nix/store ("the hub's files
+  # import the hub's"), so a symlink to the store does not work.
+  local p dest
   for p in "$AITHER"/share/aither/*; do
     [[ $(basename "$p") == examples ]] && continue
-    as_aither ln -sfn "$p" "$WORKSPACE/$(basename "$p")"
+    dest=$WORKSPACE/$(basename "$p")
+    as_aither rm -rf "$dest"
+    as_aither cp -r --no-preserve=mode,ownership "$p" "$dest"
   done
   # The notebooks and data of aither's examples/ (demo.bend, iris.bend,
   # iris.csv, ...). A cell runs in the directory of its notebook, so
