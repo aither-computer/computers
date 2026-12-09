@@ -1,0 +1,10 @@
+# state_version is for NixOS machines.
+name = "lab"
+backend = "exe"
+state_version = "26.11"
+
+[exe]
+builder = "lab-build"
+
+[machines.main]
+roles = ["main", "worker"]

@@ -1,0 +1,10 @@
+# public is true or false.
+name = "lab"
+backend = "exe"
+
+[exe]
+builder = "lab-build"
+public = "yes"
+
+[machines.main]
+roles = ["main", "worker"]

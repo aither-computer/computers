@@ -1,0 +1,7 @@
+# Secrets never go into git. computers copies them to
+# /var/lib/aither-secrets/ on each machine.
+secrets/
+# The SSH host keys of the machines, for this computer only.
+.known_hosts*
+result
+result-*

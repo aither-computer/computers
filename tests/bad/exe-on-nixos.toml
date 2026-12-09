@@ -1,0 +1,11 @@
+# [exe] is for backend = "exe".
+state_version = "26.11"
+ssh_keys = ["ssh-ed25519 NOT-A-REAL-KEY test@example"]
+
+[exe]
+builder = "lab-build"
+
+[machines.alpha]
+address = "192.168.1.10"
+roles = ["main", "worker"]
+disk = "/dev/nvme0n1"

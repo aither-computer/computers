@@ -1,0 +1,10 @@
+# An exe.dev VM has no disk of its own to erase.
+name = "lab"
+backend = "exe"
+
+[exe]
+builder = "lab-build"
+
+[machines.main]
+roles = ["main", "worker"]
+disk = "/dev/nvme0n1"

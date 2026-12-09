@@ -1,0 +1,12 @@
+# exe.dev VMs have no private network: two VMs need Tailscale.
+name = "lab"
+backend = "exe"
+
+[exe]
+builder = "lab-build"
+
+[machines.main]
+roles = ["main"]
+
+[machines.worker]
+roles = ["worker"]

@@ -1,0 +1,10 @@
+# The smallest VM of exe.dev has 2GB of memory.
+name = "lab"
+backend = "exe"
+
+[exe]
+builder = "lab-build"
+
+[machines.main]
+roles = ["main", "worker"]
+memory = "1GB"

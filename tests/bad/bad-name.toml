@@ -1,0 +1,7 @@
+state_version = "26.11"
+ssh_keys = ["ssh-ed25519 NOT-A-REAL-KEY test@example"]
+
+[machines.Alpha_1]
+address = "192.168.1.10"
+roles = ["main", "worker"]
+disk = "/dev/sda"
