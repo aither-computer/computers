@@ -127,7 +127,6 @@ console_facts() {
 # The main: the notebook, the console, and the edge on port 8000 in front
 # of both.
 main_role() {
-  [[ -s $SECRETS/access.token ]] || die "$SECRETS/access.token is missing. The computers CLI writes it."
   notebook
   console_facts
   local u
