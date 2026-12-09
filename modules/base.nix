@@ -118,6 +118,7 @@ in
     lsof
     pciutils
     rsync
+    aither-serve
   ]);
 
   # The facts of the cluster, for aither programs and for people.

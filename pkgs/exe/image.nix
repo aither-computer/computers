@@ -28,6 +28,7 @@
   aither,
   aither-notebook,
   aither-console,
+  aither-serve,
 }:
 let
   edgeConf = writeText "aither-edge.conf" ''
@@ -234,6 +235,7 @@ dockerTools.streamLayeredImage {
     done
     ln -s ${lib.getExe node} usr/local/bin/aither-node
     ln -s ${bend} usr/local/bin/bend
+    ln -s ${lib.getExe aither-serve} usr/local/bin/aither-serve
   '';
 
   # The configuration of exeuntu. An image built on an other image does not

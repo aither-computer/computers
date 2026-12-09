@@ -12,7 +12,7 @@
     # frame, learn and the console, on top of the branch notebook-server
     # (aither pull request 1). Change the ref to main after the merges.
     aither = {
-      url = "git+ssh://git@github.com/aither-computer/aither.git?ref=chriswilliamaddy/ait-583-pg-00-a-postgresql-client-library";
+      url = "git+ssh://git@github.com/aither-computer/aither.git?ref=chriswilliamaddy/ait-48-serve-predictions-from-a-recorded";
       flake = false;
     };
   };
@@ -44,6 +44,7 @@
         aither = final.callPackage ./pkgs/aither.nix { src = aither; };
         aither-notebook = final.callPackage ./pkgs/aither-notebook.nix { src = aither; };
         aither-console = final.callPackage ./pkgs/aither-console.nix { src = aither; };
+        aither-serve = final.callPackage ./pkgs/aither-serve.nix { src = aither; };
         computers = final.callPackage ./pkgs/computers.nix { template = ./template; };
       };
 
@@ -57,6 +58,7 @@
             aither
             aither-notebook
             aither-console
+            aither-serve
             computers
             ;
           default = ours.computers;
@@ -64,7 +66,7 @@
         # The image of the VMs of an exe.dev cluster. exe.dev runs x86-64.
         // lib.optionalAttrs (system == "x86_64-linux") {
           aither-image = pkgs.callPackage ./pkgs/exe/image.nix {
-            inherit (ours) aither aither-notebook aither-console;
+            inherit (ours) aither aither-notebook aither-console aither-serve;
           };
           # The tools of the builder VM: the image registry, and skopeo to
           # push an image to it.
