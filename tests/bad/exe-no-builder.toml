@@ -1,0 +1,6 @@
+# An exe.dev cluster needs a builder VM for its image.
+name = "lab"
+backend = "exe"
+
+[machines.main]
+roles = ["main", "worker"]

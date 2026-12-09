@@ -1,0 +1,15 @@
+# This repository never holds secrets, keys or the data of a real cluster.
+# A real cluster directory (cluster.toml, secrets/, .known_hosts) lives in
+# its own repository. See "Never sensitive data" in CLAUDE.md.
+/cluster.toml
+/secrets/
+/machines/
+.known_hosts*
+*.key
+*.pem
+id_*
+*.age
+*.sops.*
+.envrc.local
+result
+result-*

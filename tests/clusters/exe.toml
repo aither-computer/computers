@@ -1,0 +1,23 @@
+# Three exe.dev VMs: the main, a worker and the storage, on a tailnet.
+name = "lab"
+backend = "exe"
+
+[exe]
+builder = "lab-build"
+
+[machines.main]
+roles = ["main"]
+memory = "2GB"
+
+[machines.worker]
+roles = ["worker"]
+cpus = 2
+memory = "4GB"
+
+[machines.storage]
+roles = ["storage"]
+disk_size = "50GB"
+
+[tailscale]
+enable = true
+tags = ["tag:aither"]

@@ -1,0 +1,52 @@
+# cluster.toml: the machines of your aither cluster.
+#
+# Roles:
+#   main     Runs the notebook server. Exactly one machine is the main.
+#   worker   Runs Bend jobs. One or more machines are workers.
+#   storage  Keeps the shared data on its data disks. Zero or one machine.
+#
+# One machine can have more than one role. A cluster of one machine has
+# roles = ["main", "worker"].
+#
+# After a change, run: nix run . -- check
+
+name = "aither"
+
+# The NixOS release of the first install. Do not change it later.
+state_version = "26.11"
+
+timezone = "UTC"
+
+# The SSH public keys that can log in as root on each machine. Without a
+# key, you cannot log in to the machines after the install.
+ssh_keys = []
+
+[machines.alpha]
+# The address that your computer uses to reach the machine. Give each
+# machine a fixed address, for example with a DHCP reservation in your router.
+address = "192.168.1.10"
+roles = ["main", "worker"]
+# The install ERASES this disk. `nix run . -- probe <address>` shows the
+# disks. Use the stable path in /dev/disk/by-id/: /dev/sda can change.
+disk = "/dev/nvme0n1"
+
+# [machines.beta]
+# address = "192.168.1.11"
+# roles = ["worker"]
+# disk = "/dev/disk/by-id/nvme-WD_BLACK_SN770_1TB_22123A456789"
+# gpu = "nvidia"                         # the NVIDIA driver, and Bend with CUDA
+# system = "aarch64-linux"               # for an ARM machine (default: x86_64-linux)
+
+# [machines.nas]
+# address = "192.168.1.12"
+# roles = ["storage"]
+# disk = "/dev/disk/by-id/ata-Samsung_SSD_870_EVO_250GB_S6PENL0T123456"
+# The install ERASES these disks too. After the install, do not remove
+# or reorder them.
+# data_disks = ["/dev/disk/by-id/ata-WDC_WD40EFRX-68N32N0_WD-WCC7K1234567"]
+
+# Tailscale on each machine. Put an auth key in secrets/tailscale.key
+# before the install.
+# [tailscale]
+# enable = true
+# tags = ["tag:aither"]

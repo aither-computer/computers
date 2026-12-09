@@ -1,0 +1,28 @@
+# A main, a worker with an NVIDIA GPU, a storage machine with two data
+# disks, and Tailscale.
+name = "lab"
+state_version = "26.11"
+timezone = "America/New_York"
+ssh_keys = ["ssh-ed25519 NOT-A-REAL-KEY test@example"]
+
+[machines.alpha]
+address = "192.168.1.10"
+roles = ["main"]
+disk = "/dev/disk/by-id/nvme-Example_SSD_1TB_A1"
+
+[machines.beta]
+address = "192.168.1.11"
+ssh_port = 2222
+roles = ["worker"]
+disk = "/dev/nvme0n1"
+gpu = "nvidia"
+
+[machines.vault]
+address = "192.168.1.12"
+roles = ["storage"]
+disk = "/dev/sda"
+data_disks = ["/dev/sdb", "/dev/sdc"]
+
+[tailscale]
+enable = true
+tags = ["tag:aither", "tag:aither-lab"]
