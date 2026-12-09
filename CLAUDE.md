@@ -58,7 +58,7 @@ history and change (rotate) the secret.
 - Nix reads only the files in git. Run `git add` before an evaluation of a
   new file. The CLI adds new cluster files itself.
 - The `aither` input follows the aither branch of the console
-  (`chriswilliamaddy/notebook-open-many`, on top of the track and console branches and notebook-server)
+  (`chriswilliamaddy/ait-583-pg-00-a-postgresql-client-library`, on top of the notebook, track and console branches and notebook-server)
   until the aither pull requests merge. Then change it to `main`.
 - The notebook server, the console and the package layout come from the
   aither repository (`~/projects/aither/aither`). A change of their flags,

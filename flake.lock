@@ -3,16 +3,16 @@
     "aither": {
       "flake": false,
       "locked": {
-        "lastModified": 1796786054,
-        "narHash": "sha256-8WvkURmE59vr1907dZr8I7XzYFRNcsa0XXQTPmxYTV8=",
-        "ref": "chriswilliamaddy/notebook-open-many",
-        "rev": "aca23e3fdb060b690ce1ffd71d66fd18ba22bcd8",
-        "revCount": 16,
+        "lastModified": 1796787396,
+        "narHash": "sha256-ODI6b1nbiFY3Dh+C1GKdaCrlVCvR8WMuFGOBWFFxc8k=",
+        "ref": "chriswilliamaddy/ait-583-pg-00-a-postgresql-client-library",
+        "rev": "859f44c36825da7eeeb61e22f0dfd16b3cdbada7",
+        "revCount": 17,
         "type": "git",
         "url": "ssh://git@github.com/aither-computer/aither.git"
       },
       "original": {
-        "ref": "chriswilliamaddy/notebook-open-many",
+        "ref": "chriswilliamaddy/ait-583-pg-00-a-postgresql-client-library",
         "type": "git",
         "url": "ssh://git@github.com/aither-computer/aither.git"
       }

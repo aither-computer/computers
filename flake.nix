@@ -12,7 +12,7 @@
     # frame, learn and the console, on top of the branch notebook-server
     # (aither pull request 1). Change the ref to main after the merges.
     aither = {
-      url = "git+ssh://git@github.com/aither-computer/aither.git?ref=chriswilliamaddy/notebook-open-many";
+      url = "git+ssh://git@github.com/aither-computer/aither.git?ref=chriswilliamaddy/ait-583-pg-00-a-postgresql-client-library";
       flake = false;
     };
   };
