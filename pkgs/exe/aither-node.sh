@@ -102,9 +102,14 @@ notebook() {
     [[ $(basename "$p") == examples ]] && continue
     as_aither ln -sfn "$p" "$WORKSPACE/$(basename "$p")"
   done
-  if [[ ! -e $WORKSPACE/notebooks/demo.bend ]]; then
-    as_aither install -m 0640 "$AITHER/share/aither/examples/demo.bend" "$WORKSPACE/notebooks/demo.bend"
-  fi
+  # The notebooks and data of aither's examples/ (demo.bend, iris.bend,
+  # iris.csv, ...). A cell runs in the directory of its notebook, so
+  # iris.bend finds iris.csv beside it. A file that is there stays: a
+  # save made it the user's.
+  for p in "$AITHER"/share/aither/examples/*; do
+    [[ -f $p && ! -e $WORKSPACE/notebooks/$(basename "$p") ]] || continue
+    as_aither install -m 0640 "$p" "$WORKSPACE/notebooks/$(basename "$p")"
+  done
 }
 
 # The facts of the console (aither console/README.md): the rows of

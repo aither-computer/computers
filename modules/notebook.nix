@@ -17,12 +17,17 @@ let
     mode = "0750";
   };
 
-  # The first start copies the demo notebook of aither. A save writes the
-  # file, so the copy is the user's from then on.
+  # The first start of each example copies it: the notebooks and data of
+  # aither's examples/ (demo.bend, iris.bend, iris.csv, ...). A cell runs in
+  # the directory of its notebook, so iris.bend finds iris.csv beside it. A
+  # save writes the file, so a copy is the user's from then on.
   firstStart = pkgs.writeShellScript "aither-notebook-first-start" ''
-    if [ ! -e ${notebook} ]; then
-      install -m 0640 ${pkgs.aither}/share/aither/examples/demo.bend ${notebook}
-    fi
+    for p in ${pkgs.aither}/share/aither/examples/*; do
+      f=${workspace}/notebooks/$(basename "$p")
+      if [ -f "$p" ] && [ ! -e "$f" ]; then
+        install -m 0640 "$p" "$f"
+      fi
+    done
   '';
 in
 lib.mkIf isMain {

@@ -12,7 +12,7 @@
     # frame, learn and the console, on top of the branch notebook-server
     # (aither pull request 1). Change the ref to main after the merges.
     aither = {
-      url = "git+ssh://git@github.com/aither-computer/aither.git?ref=chriswilliamaddy/ait-48-serve-predictions-from-a-recorded";
+      url = "git+ssh://git@github.com/aither-computer/aither.git";
       flake = false;
     };
   };
