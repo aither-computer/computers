@@ -157,10 +157,9 @@ let
         WantedBy=multi-user.target
       '')
 
-      # The notebook and the console take the token of the cluster
-      # (secrets/access.token of the cluster directory). systemd gives it to
-      # the service as a credential, so the user aither needs no access to
-      # /var/lib/aither-secrets.
+      # The notebook and the console take --open: they check no token. The
+      # HTTPS proxy of exe.dev checks the users (the VM is private, and
+      # shared by email or by link), and both listen only on 127.0.0.1.
       (unit "aither-notebook.service" ''
         [Unit]
         Description=aither notebook server
@@ -173,8 +172,7 @@ let
         Environment=HOME=/var/lib/aither
         Environment=PATH=${lib.makeBinPath [ bend2 ]}:/usr/bin:/bin
         WorkingDirectory=${workspace}/notebooks
-        LoadCredential=token:/var/lib/aither-secrets/access.token
-        ExecStart=/bin/sh -c 'exec ${lib.getExe aither-notebook} ${workspace}/notebooks/demo.bend --port 8888 --bend ${bend} --token "$$(cat "$$CREDENTIALS_DIRECTORY/token")"'
+        ExecStart=${lib.getExe aither-notebook} ${workspace}/notebooks/demo.bend --port 8888 --bend ${bend} --open
         Restart=on-failure
         RestartSec=2
         NoNewPrivileges=true
@@ -192,8 +190,7 @@ let
         User=aither
         Group=aither
         Slice=aither.slice
-        LoadCredential=token:/var/lib/aither-secrets/access.token
-        ExecStart=/bin/sh -c 'exec ${lib.getExe aither-console} --facts /etc/aither/console.csv --port 8100 --token "$$(cat "$$CREDENTIALS_DIRECTORY/token")"'
+        ExecStart=${lib.getExe aither-console} --facts /etc/aither/console.csv --port 8100 --open
         Restart=on-failure
         RestartSec=2
         NoNewPrivileges=true

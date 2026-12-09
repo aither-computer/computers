@@ -55,7 +55,6 @@ let
   ];
   exeKeys = [
     "builder"
-    "public"
   ];
 
   quote = s: "\"${s}\"";
@@ -225,7 +224,6 @@ let
         ++ lib.optional (
           exe ? builder && !(isText exe.builder && isName exe.builder)
         ) "[exe]: builder must be the name of a VM"
-        ++ lib.optional (exe ? public && !builtins.isBool exe.public) "[exe]: public must be true or false"
       )
       ++ map (
         n: "[machines.${n}]: the VM name ${vmName n}-next is longer than 63 characters. Use a shorter name"
@@ -338,14 +336,13 @@ else
       tags = tailscale.tags or [ ];
     };
     # exe.dev: the builder VM builds the image and keeps it in its registry.
-    # public: the notebook of the main is open to the internet; anyone can
-    # load the page, and the token of the notebook is the only lock.
+    # The main is always private: the login of exe.dev is the only lock on
+    # the notebook, which checks no token.
     exe =
       if isExe then
         {
           inherit (exe) builder;
           registry = "${exe.builder}.exe.xyz";
-          public = exe.public or false;
         }
       else
         null;

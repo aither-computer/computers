@@ -237,7 +237,6 @@ backend = "exe"
 
 [exe]
 builder = "aither-build"   # the VM that builds the image and keeps it
-public = false             # true: the notebook is open to the internet
 
 [machines.main]
 roles = ["main"]
@@ -259,7 +258,6 @@ enable = true
 | --- | --- | --- |
 | `backend` | `"nixos"` | `"nixos"` (machines that you own) or `"exe"` (exe.dev VMs). |
 | `[exe]` `builder` | (required) | The name of the builder VM. Its registry is `https://<builder>.exe.xyz/`. |
-| `[exe]` `public` | `false` | `true`: anyone can load the console. The notebook still needs the token of the cluster. |
 | `[machines.<name>]` `cpus` | `1` | The vCPUs of the VM. |
 | `[machines.<name>]` `memory` | `"2GB"` | The memory of the VM, 2GB or more. |
 | `[machines.<name>]` `disk_size` | `"20GB"` | The disk of the VM. |
@@ -275,7 +273,9 @@ nix run . -- check      # the file, your exe.dev access, the VMs
 nix run . -- builder    # make the builder VM: Nix and the registry
 nix run . -- deploy     # build the image, then make or replace each VM
 nix run . -- status     # VM state, tailnet address, notebook, image
-nix run . -- notebook   # the addresses of the console and the notebook, with the token
+nix run . -- notebook   # the addresses of the console and the notebook
+nix run . -- share someone@example.com   # let a person open them
+nix run . -- share link                  # or each person with a new link
 ```
 
 - **Deploy.** The CLI copies the cluster flake with its inputs to the
@@ -296,12 +296,14 @@ nix run . -- notebook   # the addresses of the console and the notebook, with th
   (the dashboard of the cluster) on `127.0.0.1:8100` and the notebook on
   `127.0.0.1:8888`. nginx on `127.0.0.1:8000` sends `/` to the console
   and `/notebook/` to the notebook. The HTTPS proxy of exe.dev gives port
-  8000 at `https://<cluster>-<main>.exe.xyz/`, to your exe.dev account (or
-  to everyone with `public = true`). Both take the token of the cluster,
-  `secrets/access.token`, which the first deploy makes. The console
-  without the token is a read-only page. The deploy writes the facts of
-  the console (`/etc/aither/console.csv`): the cluster, the image, the
-  machines with their tailnet addresses, and the aither packages.
+  8000 at `https://<cluster>-<main>.exe.xyz/`. The main is always
+  private: each user logs in to exe.dev, and the console and the notebook
+  check no token (`--open`). `share` gives a person (by email) or each
+  person with a link access; `share remove` takes it back. The notebook
+  keeps many notebooks: "New" in its menu bar makes one. The deploy
+  writes the facts of the console (`/etc/aither/console.csv`): the
+  cluster, the image, the machines with their tailnet addresses, and the
+  aither packages.
 - **Size.** The VMs of an exe.dev team share the CPU and memory of the
   team. The builder has 1 vCPU, 3GB and 40GB; the first image takes some
   minutes, because the builder copies exeuntu.
@@ -313,16 +315,16 @@ nix run . -- notebook   # the addresses of the console and the notebook, with th
   some minutes with no notebook while it copies the shared directory.
   `deploy <machine>` of one VM is possible, but it stops the notebook and
   the NFS server of the VMs that it replaces.
-- exe.dev: a public notebook (`[exe] public = true`) runs any code that
-  someone with its token sends, on a VM of your tailnet.
+- exe.dev: each person who can open the main can run any code on it, on
+  a VM of your tailnet. Share it only with people that you trust.
 
 - One main. Three mains with consensus come with the `raft` package of
   aither (phase P2).
 - The shared directory uses NFS 4 with no encryption. Use it on a LAN that
   you trust, or on Tailscale.
-- The notebook server keeps one notebook:
-  `/var/lib/aither/workspace/notebooks/demo.bend`. A notebook there imports
-  an aither package as `../tensor/tensor.bend`.
+- The notebooks are the `.bend` files of
+  `/var/lib/aither/workspace/notebooks/`; the first is `demo.bend`. A
+  notebook there imports an aither package as `../tensor/tensor.bend`.
 - The GPU part evaluates, but no test on NVIDIA hardware has run yet.
 - `deploy` does not format a disk. A data disk that you add after the
   install stays empty and unmounted until a new install.

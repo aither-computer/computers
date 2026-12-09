@@ -1,0 +1,11 @@
+# public is not a key: the notebook checks no token, so the main is always
+# private. computers share gives others access.
+name = "lab"
+backend = "exe"
+
+[exe]
+builder = "lab-build"
+public = true
+
+[machines.main]
+roles = ["main", "worker"]

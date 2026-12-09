@@ -58,7 +58,7 @@ history and change (rotate) the secret.
 - Nix reads only the files in git. Run `git add` before an evaluation of a
   new file. The CLI adds new cluster files itself.
 - The `aither` input follows the aither branch of the console
-  (`chriswilliamaddy/ait-47-track-record-the-parameters-metrics`, on top of the console branch and notebook-server)
+  (`chriswilliamaddy/notebook-open-many`, on top of the track and console branches and notebook-server)
   until the aither pull requests merge. Then change it to `main`.
 - The notebook server, the console and the package layout come from the
   aither repository (`~/projects/aither/aither`). A change of their flags,
@@ -87,6 +87,8 @@ history and change (rotate) the secret.
   to route SSH; `vm+<name>@vm.exe.xyz` works at once (the CLI uses it).
 - The HTTPS proxy reaches a server on `127.0.0.1` of the VM. Only one port
   can be public (`share port`, `share set-public`); a new VM is private.
+  The main of a cluster stays private: the notebook checks no token, so
+  the login of exe.dev is its lock (`share add`, `share add-link`).
 - The smallest VM has 2GB of memory. The team oscm shares 2 vCPU and 8 GB
   with production VMs (`oscm-fund*`): keep aither VMs small.
 - GNU tar opens files with O_NONBLOCK: on an NFS server, a file with a

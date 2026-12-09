@@ -44,6 +44,10 @@ Commands:
   status [machine...]      Show the state of each machine.
   ssh <machine> [command]  Open a shell on a machine as root, or run a command.
   notebook                 Connect to the notebook server on the main machine.
+                           exe.dev: print the addresses of the console and the notebook.
+  share [email|link]       exe.dev: show who can open the main, or give access
+                           to an email or to each person with a new link.
+                           share remove <email>, share remove-link <token>.
   update                   Get the newest computers, with its versions of NixOS and aither.
 
 Options:
@@ -707,6 +711,11 @@ main() {
       load_cluster
       is_exe || die "builder is for backend = \"exe\""
       exe_builder
+      ;;
+    share)
+      load_cluster
+      is_exe || die "share is for backend = \"exe\""
+      exe_share "${rest[@]}"
       ;;
     update) cmd_update ;;
     help) usage ;;

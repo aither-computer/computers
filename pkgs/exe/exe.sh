@@ -131,16 +131,6 @@ node_json() {
       console: $console}'
 }
 
-# The token of the cluster: the console and the notebook take it. It is
-# made at the first deploy and stays in secrets/ (not in git).
-access_token() {
-  if [[ ! -s secrets/access.token ]]; then
-    mkdir -p secrets
-    (umask 077 && od -An -N16 -tx1 /dev/urandom | tr -d ' \n' >secrets/access.token)
-    say "Made secrets/access.token, the token of the console and the notebook."
-  fi
-}
-
 # Write node.json and the files of secrets/ on a VM.
 vm_setup() {
   local vm=$1 json=$2
@@ -167,8 +157,6 @@ exe_deploy() {
     say "Dry run: deploy would build the image and replace the VMs of: ${names[*]}"
     return 0
   fi
-  access_token
-
   local image
   image=$(exe_image)
   say "The image is $image"
@@ -269,12 +257,9 @@ exe_deploy() {
   main=$(jq -r .main <<<"$CLUSTER")
   mainvm=$(vm_of "$main")
   exe_json share port "$mainvm" 8000 >/dev/null
-  if [[ $(jq -r .exe.public <<<"$CLUSTER") == true ]]; then
-    exe_json share set-public "$mainvm" >/dev/null
-    say "The console of $mainvm is public: anyone can load it. The token of the cluster is the only lock on the notebook."
-  else
-    exe_json share set-private "$mainvm" >/dev/null
-  fi
+  # The notebook checks no token: the login of exe.dev is the only lock, so
+  # the main stays private. computers share gives others access.
+  exe_json share set-private "$mainvm" >/dev/null
   say "The deploy is complete on: ${names[*]}"
 }
 
@@ -300,19 +285,34 @@ exe_status() {
 }
 
 exe_notebook() {
-  local main vm token
-  main=$(jq -r .main <<<"$CLUSTER")
-  vm=$(vm_of "$main")
-  [[ -s secrets/access.token ]] || die "secrets/access.token is missing. A deploy makes it."
-  token=$(<secrets/access.token)
-  if [[ $(jq -r .exe.public <<<"$CLUSTER") == true ]]; then
-    say "The console of $main is public: anyone can load it, and anyone with the token can run code."
-  else
-    say "The console of $main is for your exe.dev account (log in with it)."
-  fi
+  local vm
+  vm=$(vm_of "$(jq -r .main <<<"$CLUSTER")")
+  say "The main is private: log in with your exe.dev account, or with an"
+  say "account that you share it with (computers share <email>)."
   say ""
-  say "  console:   https://$vm.exe.xyz/?token=$token"
-  say "  notebook:  https://$vm.exe.xyz/notebook/?token=$token"
+  say "  console:   https://$vm.exe.xyz/"
+  say "  notebook:  https://$vm.exe.xyz/notebook/"
+}
+
+# Who can open the console and the notebook of the main. Each user logs in
+# to exe.dev; a link lets each person with the link log in.
+exe_share() {
+  local vm
+  vm=$(vm_of "$(jq -r .main <<<"$CLUSTER")")
+  case ${1:-} in
+    "") exe_api share show "$vm" ;;
+    link) exe_api share add-link "$vm" ;;
+    remove)
+      [[ -n ${2:-} ]] || die "usage: computers share remove <email>"
+      exe_api share remove "$vm" "$2"
+      ;;
+    remove-link)
+      [[ -n ${2:-} ]] || die "usage: computers share remove-link <token of the link>"
+      exe_api share remove-link "$vm" "$2"
+      ;;
+    *@*) exe_api share add "$vm" "$1" ;;
+    *) die "usage: computers share [<email> | link | remove <email> | remove-link <token>]" ;;
+  esac
 }
 
 exe_ssh() {
