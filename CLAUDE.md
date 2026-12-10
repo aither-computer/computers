@@ -97,6 +97,7 @@ history and change (rotate) the secret.
 
 ## Tracking
 
-Linear team `AIT` (see the aither `CLAUDE.md`). The issues of this work:
-`lab-02` (AIT-74, base setup of a node), `ops-01` (install with one
-command), `ops-03` (cluster changes), `lab-06` (three-node cluster).
+The GitHub issues of `aither-computer/aither` (see the aither
+`CLAUDE.md`). The issues of this work: `lab-02` (aither#83, base setup of a
+node), `ops-01` (aither#210, install with one command), `ops-03`
+(aither#268, cluster changes), `lab-06` (aither#269, three-node cluster).
