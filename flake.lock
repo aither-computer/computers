@@ -3,11 +3,11 @@
     "aither": {
       "flake": false,
       "locked": {
-        "lastModified": 1796967500,
-        "narHash": "sha256-droxjx3OX2yxyN89oUkoeyH7Vpl/vwRLJxagZerhy2A=",
+        "lastModified": 1797347069,
+        "narHash": "sha256-4LGd+Lgw3//Mz8CARygAbWtc3ZFY5wHrwXEPtKk9iao=",
         "ref": "refs/heads/main",
-        "rev": "811fa7e05e03a0d51a6ef208397f8ad06e268f1e",
-        "revCount": 57,
+        "rev": "426185c84e377da5fcf123a2380b46c1d0b666a5",
+        "revCount": 88,
         "type": "git",
         "url": "ssh://git@github.com/aither-computer/aither.git"
       },
