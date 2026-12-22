@@ -164,5 +164,18 @@ in
       touch "$out"
     '';
 
+  recovery = pkgs.runCommand "computers-exe-recovery" { nativeBuildInputs = [ pkgs.jq ]; } ''
+    source ${../pkgs/exe/exe.sh}
+    die() { echo "$*" >&2; exit 1; }
+    CLUSTER=${lib.escapeShellArg (builtins.toJSON examples.exe.cluster)}
+    exe_check_successors '{"vms":[{"vm_name":"lab-main"},{"vm_name":"other-storage-next"}]}'
+    for name in lab-storage-next lab-main-next lab-worker-next; do
+      inventory=$(jq -nc --arg n "$name" '{vms:[{vm_name:"lab-main"},{vm_name:$n}]}')
+      if (exe_check_successors "$inventory") 2>error; then exit 1; fi
+      grep -F "unfinished deploy: $name." error
+    done
+    touch "$out"
+  '';
+
   inherit (self.packages.${system}) computers aither;
 }

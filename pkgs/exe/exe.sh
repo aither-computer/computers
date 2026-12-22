@@ -143,6 +143,17 @@ vm_setup() {
   fi
 }
 
+# A failed promotion can leave a retained main writing to storage-next.
+# Even a partial deploy must not overwrite or switch away from those writes.
+exe_check_successors() {
+  local pending
+  pending=$(jq -er --argjson c "$CLUSTER" '
+    [.vms[].vm_name] as $live |
+    [$c.machines[].vm + "-next" | select(. as $vm | $live | index($vm))] | join(", ")
+  ' <<<"$1") || die "cannot read the exe.dev VM inventory"
+  [[ -z $pending ]] || die "unfinished deploy: $pending. Check the active share and recover any writes before renaming or removing these VMs."
+}
+
 exe_deploy() {
   local -a names
   mapfile -t names < <(names_or_all "$@")
@@ -151,7 +162,10 @@ exe_deploy() {
   if [[ $(jq -r .tailscale.enable <<<"$CLUSTER") == true && ! -s secrets/tailscale.key ]]; then
     die "[tailscale] is on, but secrets/tailscale.key is missing or empty. A new VM joins the tailnet with this key."
   fi
-  vm_exists "$(exe_vms)" "$(builder_vm)" ||
+  local vms host main mainvm
+  vms=$(exe_vms)
+  exe_check_successors "$vms"
+  vm_exists "$vms" "$(builder_vm)" ||
     die "there is no builder VM $(builder_vm). Make it with: computers builder"
   if [[ $DRY_RUN == 1 ]]; then
     say "Dry run: deploy would build the image and replace the VMs of: ${names[*]}"
@@ -161,20 +175,17 @@ exe_deploy() {
   image=$(exe_image)
   say "The image is $image"
 
-  local vms host
   vms=$(exe_vms)
+  exe_check_successors "$vms"
   host=$(jq -r .shareHost <<<"$CLUSTER")
+  main=$(jq -r .main <<<"$CLUSTER")
+  mainvm=$(vm_of "$main")
 
   # 1. A new VM for each machine, from the new image.
   local vm next
   for n in "${names[@]}"; do
     vm=$(vm_of "$n")
     next="$vm-next"
-    if vm_exists "$vms" "$next"; then
-      say "Remove $next, a rest of a deploy that stopped..."
-      vm_ssh "$next" 'sudo tailscale logout' >/dev/null 2>&1 || true
-      exe_api rm "$next" >/dev/null
-    fi
     say "Make $next from the image..."
     vm_forget "$next"
     exe_json new --name="$next" --image="$image" --cpu="$(field "$n" cpus)" \
@@ -201,15 +212,14 @@ exe_deploy() {
     addr[$n]=$(vm_ssh "$vm" sudo aither-node status | jq -r .tailnet)
   done
 
-  # 3. Stop the old notebook, and copy the shared directory to the new
-  # share host.
-  for n in "${names[@]}"; do
-    vm=$(vm_of "$n")
-    if vm_exists "$vms" "$vm"; then vm_ssh "$vm" sudo aither-node stop || true; fi
-  done
+  # 3. Quiesce the notebook even on a retained main before stopping NFS.
+  if [[ " ${names[*]} " == *" $main "* || " ${names[*]} " == *" $host "* ]] && vm_exists "$vms" "$mainvm"; then
+    vm_ssh "$mainvm" sudo systemctl stop aither-notebook.service
+  fi
   local hostvm
   hostvm=$(vm_of "$host")
   if [[ " ${names[*]} " == *" $host "* ]] && vm_exists "$vms" "$hostvm"; then
+    vm_ssh "$hostvm" sudo aither-node stop
     say "Copy the shared directory from $hostvm to $hostvm-next..."
     vm_ssh "$hostvm" 'sudo tar -C /var/lib/aither/shared -cf - .' |
       vm_ssh "$hostvm-next" 'sudo install -d -m 0775 /var/lib/aither/shared && sudo tar -C /var/lib/aither/shared -xpf -'
@@ -253,9 +263,6 @@ exe_deploy() {
   done
 
   # The HTTPS proxy of exe.dev sends https://<main>.exe.xyz/ to port 8000.
-  local main mainvm
-  main=$(jq -r .main <<<"$CLUSTER")
-  mainvm=$(vm_of "$main")
   exe_json share port "$mainvm" 8000 >/dev/null
   # The notebook checks no token: the login of exe.dev is the only lock, so
   # the main stays private. computers share gives others access.

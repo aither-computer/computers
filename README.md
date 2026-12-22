@@ -304,8 +304,13 @@ nix run . -- share link                  # or each person with a new link
   The CLI then stops the old notebook and the old NFS server, copies the
   shared directory to the new share host, starts the roles
   (`aither-node apply`: the share host first), and replaces each old VM
-  (`rm <vm>`, `rename <vm>-next <vm>`). A deploy that stops leaves the old
-  VMs; the next deploy removes the `-next` VMs and starts again.
+  (`rm <vm>`, `rename <vm>-next <vm>`).
+- **Interrupted deploy.** Even a partial deploy stops if a cluster VM
+  still has a `-next` replacement. Do not delete it blindly: the main
+  may already be saving notebooks and runs there. Stop writers, check
+  the active share on the main with `findmnt /var/lib/aither/shared`,
+  and back up both copies. Reconcile changes and finish any interrupted
+  rename, or move the unused VMs aside, before retrying.
 - **Roles.** The image has the units of all roles. `aither-node` (in
   `pkgs/exe/`) reads `/etc/aither/node.json` and enables the units that
   the roles of the VM need. The notebook workspace is on the shared
