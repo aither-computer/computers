@@ -2,7 +2,7 @@
 #
 # Roles:
 #   main     Runs the notebook server. Exactly one machine is the main.
-#   worker   Runs Bend jobs. One or more machines are workers.
+#   worker   Runs aither jobs. One or more machines are workers.
 #   storage  Keeps the shared data on its data disks. Zero or one machine.
 #
 # One machine can have more than one role. A cluster of one machine has
@@ -34,7 +34,7 @@ disk = "/dev/nvme0n1"
 # address = "192.168.1.11"
 # roles = ["worker"]
 # disk = "/dev/disk/by-id/nvme-WD_BLACK_SN770_1TB_22123A456789"
-# gpu = "nvidia"                         # the NVIDIA driver, and Bend with CUDA
+# gpu = "nvidia"                         # the NVIDIA driver
 # system = "aarch64-linux"               # for an ARM machine (default: x86_64-linux)
 
 # [machines.nas]

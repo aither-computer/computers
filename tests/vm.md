@@ -1,5 +1,12 @@
 # The VM test
 
+On x86-64 Linux with KVM, run `nix build .#notebook-vm -L` to boot the
+notebook service, execute Iris over authenticated HTTP, edit it, restart
+the service and check that user files and saved runs survive. This test
+does not repartition a disk or contact the public cluster.
+
+## Full installer test on macOS
+
 This test installs a cluster of one machine in a QEMU VM on a Mac with
 Apple silicon. It uses the real commands: `probe`, `check`, `install`,
 `deploy`, `status`, `ssh` and `notebook`. The VM is an `aarch64-linux`
@@ -96,7 +103,9 @@ computers notebook      # then open the address that it prints
 - `status` shows the state `running` and the configuration `current`.
 - After a change and `deploy`, `status` shows `current` again.
 - A second `deploy` with no change makes no new generation.
-- Through the tunnel of `notebook`, the page loads and a cell runs.
+- Through the tunnel of `notebook`, `iris.py` loads and its Python cells
+  can read `iris.csv` and run `aither`. Edit the notebook, save it and
+  deploy again. The edit stays.
 
 ## The last run
 

@@ -1,6 +1,6 @@
 # The aither image for exe.dev VMs: exeuntu (the default image of exe.dev:
 # Ubuntu with systemd, SSH and Tailscale), plus layers from Nix with the
-# pinned Bend, the notebook server, the package folders of aither,
+# aither binary, Python notebook runtime, examples,
 # nfs-utils, the aither-node script and its systemd units.
 #
 # exe.dev boots a VM from an image with its own kernel, so NixOS cannot run
@@ -18,17 +18,15 @@
   writeTextDir,
   symlinkJoin,
   coreutils,
+  curl,
   gawk,
   jq,
   util-linux,
   nfs-utils,
   nginx,
   writeText,
-  bend2,
+  callPackage,
   aither,
-  aither-notebook,
-  aither-console,
-  aither-serve,
 }:
 let
   edgeConf = writeText "aither-edge.conf" ''
@@ -44,9 +42,18 @@ let
       uwsgi_temp_path /run/aither-edge/uwsgi;
       scgi_temp_path /run/aither-edge/scgi;
       # A notebook file and a run of a cell (up to 120 s).
-      client_max_body_size 16m;
+      client_max_body_size 1m;
+      client_header_timeout 5s;
+      client_body_timeout 5s;
       proxy_read_timeout 180s;
       proxy_http_version 1.1;
+      # Preserve the browser origin through both proxies, including its port.
+      map $http_x_forwarded_host $public_host {
+        "" $http_host;
+        default $http_x_forwarded_host;
+      }
+      proxy_set_header Host $public_host;
+      absolute_redirect off;
       server {
         listen 127.0.0.1:8000;
         location = /notebook { return 301 /notebook/$is_args$args; }
@@ -68,7 +75,7 @@ let
   };
 
   nfs = lib.getBin nfs-utils;
-  bend = lib.getExe bend2;
+  firstStart = callPackage ../aither-notebook.nix { inherit aither; };
   shared = "/var/lib/aither/shared";
   workspace = "${shared}/workspace";
 
@@ -76,12 +83,13 @@ let
     name = "aither-node";
     runtimeInputs = [
       coreutils
+      curl
       gawk
       jq
       util-linux
     ];
     runtimeEnv = {
-      AITHER = "${aither}";
+      AITHER_VERSION = aither.version;
     };
     text = builtins.readFile ./aither-node.sh;
   };
@@ -91,8 +99,7 @@ let
   units = symlinkJoin {
     name = "aither-units";
     paths = [
-      # All aither services run in this slice. A Bend compile can grow with
-      # no limit (aither research B1-L17). The limit keeps SSH alive.
+      # Leave memory for SSH even when a job fills its slice.
       (unit "aither.slice" ''
         [Unit]
         Description=aither services and jobs
@@ -171,9 +178,9 @@ let
         Group=aither
         Slice=aither.slice
         Environment=HOME=/var/lib/aither
-        Environment=PATH=${lib.makeBinPath [ bend2 ]}:/usr/bin:/bin
         WorkingDirectory=${workspace}/notebooks
-        ExecStart=${lib.getExe aither-notebook} ${workspace}/notebooks/demo.bend --port 8888 --bend ${bend} --open
+        ExecStartPre=${firstStart}
+        ExecStart=${lib.getExe aither} notebook iris.py --port 8888 --open
         Restart=on-failure
         RestartSec=2
         NoNewPrivileges=true
@@ -191,7 +198,7 @@ let
         User=aither
         Group=aither
         Slice=aither.slice
-        ExecStart=${lib.getExe aither-console} --facts /etc/aither/console.csv --port 8100 --open
+        ExecStart=${lib.getExe aither} console --facts /etc/aither/console.csv --port 8100 --open
         Restart=on-failure
         RestartSec=2
         NoNewPrivileges=true
@@ -234,8 +241,7 @@ dockerTools.streamLayeredImage {
       ln -s "$(readlink -f "$f")" "etc/systemd/system/$(basename "$f")"
     done
     ln -s ${lib.getExe node} usr/local/bin/aither-node
-    ln -s ${bend} usr/local/bin/bend
-    ln -s ${lib.getExe aither-serve} usr/local/bin/aither-serve
+    ln -s ${lib.getExe aither} usr/local/bin/aither
   '';
 
   # The configuration of exeuntu. An image built on an other image does not

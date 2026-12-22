@@ -4,7 +4,6 @@
 {
   config,
   lib,
-  pkgs,
   ...
 }:
 {
@@ -33,12 +32,6 @@
       default = config.aither.cluster.machines.${config.aither.name};
       defaultText = lib.literalExpression "config.aither.cluster.machines.\${config.aither.name}";
       description = "This machine in the cluster: its address, roles and disks.";
-    };
-    bend = lib.mkOption {
-      type = lib.types.package;
-      default = pkgs.bend2;
-      defaultText = lib.literalExpression "pkgs.bend2";
-      description = "The Bend toolchain: the pinned bend with clang (and CUDA on an NVIDIA machine).";
     };
   };
 

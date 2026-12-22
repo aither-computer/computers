@@ -7,12 +7,9 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # The aither source. The repository is private, so the URL uses SSH.
-    # The branch of the console (aither): it holds the notebook server,
-    # frame, learn and the console, on top of the branch notebook-server
-    # (aither pull request 1). Change the ref to main after the merges.
+    # Build the pinned source with the same nixpkgs as the machines.
     aither = {
-      url = "git+ssh://git@github.com/aither-computer/aither.git";
+      url = "github:aither-computer/aither";
       flake = false;
     };
   };
@@ -41,10 +38,7 @@
       nixosModules.default = import ./modules { inherit self disko; };
 
       overlays.default = final: _prev: {
-        aither = final.callPackage ./pkgs/aither.nix { src = aither; };
-        aither-notebook = final.callPackage ./pkgs/aither-notebook.nix { src = aither; };
-        aither-console = final.callPackage ./pkgs/aither-console.nix { src = aither; };
-        aither-serve = final.callPackage ./pkgs/aither-serve.nix { src = aither; };
+        aither = final.callPackage (aither + "/package.nix") { };
         computers = final.callPackage ./pkgs/computers.nix { template = ./template; };
       };
 
@@ -54,19 +48,17 @@
           ours = self.overlays.default pkgs pkgs;
         in
         {
-          inherit (ours)
-            aither
-            aither-notebook
-            aither-console
-            aither-serve
-            computers
-            ;
+          inherit (ours) aither computers;
           default = ours.computers;
         }
         # The image of the VMs of an exe.dev cluster. exe.dev runs x86-64.
         // lib.optionalAttrs (system == "x86_64-linux") {
           aither-image = pkgs.callPackage ./pkgs/exe/image.nix {
-            inherit (ours) aither aither-notebook aither-console aither-serve;
+            inherit (ours) aither;
+          };
+          notebook-vm = import ./tests/notebook-vm.nix {
+            inherit pkgs;
+            inherit (ours) aither;
           };
           # The tools of the builder VM: the image registry, and skopeo to
           # push an image to it.

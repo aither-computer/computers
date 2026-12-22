@@ -83,9 +83,7 @@ in
     mode = "0700";
   };
 
-  # All aither services and jobs run in this slice. A Bend compile can grow
-  # with no limit (aither research B1-L17). The limit keeps SSH and the
-  # system alive.
+  # Leave memory for SSH and the system even when a job fills its slice.
   systemd.slices.aither = {
     description = "aither services and jobs";
     sliceConfig = {
@@ -108,18 +106,15 @@ in
     options = "--delete-older-than 30d";
   };
 
-  environment.systemPackages = [
-    config.aither.bend
-  ]
-  ++ (with pkgs; [
+  environment.systemPackages = with pkgs; [
+    aither
     curl
     git
     htop
     lsof
     pciutils
     rsync
-    aither-serve
-  ]);
+  ];
 
   # The facts of the cluster, for aither programs and for people.
   environment.etc."aither/cluster.json".text = builtins.toJSON cluster;

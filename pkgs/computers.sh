@@ -634,7 +634,7 @@ cmd_notebook() {
   main=$(jq -r .main <<<"$CLUSTER")
   target "$main"
   url=$(ssh -o ConnectTimeout=10 "${SSH_OPTS[@]}" "root@$ADDR" \
-    "journalctl -u aither-notebook -o cat --no-pager | grep -o 'http://127.0.0.1:[0-9]*/?token=[0-9A-Za-z]*' | tail -n 1") || true
+    "journalctl -b -u aither-notebook -o cat --no-pager | grep -Eo 'http://127[.]0[.]0[.]1:[0-9]+/[?]token=[[:alnum:]_-]+' | tail -n 1") || true
   [[ -n $url ]] ||
     die "the notebook server on $main has no address in its log. Look at the log: computers ssh $main journalctl -u aither-notebook"
   local remote=${url#http://127.0.0.1:}
