@@ -3,11 +3,11 @@
     "aither": {
       "flake": false,
       "locked": {
-        "lastModified": 1797911600,
-        "narHash": "sha256-bE558f/nEdRwIq7Y0ax19hPGYaCcrDs9i93i04SHxYA=",
+        "lastModified": 1797955747,
+        "narHash": "sha256-tyIQpy7Fd6DcS/gn1r+Vs5ys5YIZbSOEvwYQ/o+xtIk=",
         "owner": "aither-computer",
         "repo": "aither",
-        "rev": "0ffe0be198c7e531c3fe1be5a87ed06093afe5a3",
+        "rev": "01d6fc261e1b32ecaa63e1ac779993b7cb2791fe",
         "type": "github"
       },
       "original": {
