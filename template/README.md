@@ -61,7 +61,7 @@ name.
 | Role | How many | What the machine does |
 | --- | --- | --- |
 | `main` | exactly 1 | Runs the notebook server. Keeps the shared directory if there is no storage machine. |
-| `worker` | 1 or more | Runs Bend jobs. The main can also be a worker. |
+| `worker` | 1 or more | Runs jobs with `aither run`. The main can also be a worker. |
 | `storage` | 0 or 1 | Keeps the data disks and the shared directory `/var/lib/aither/shared`. |
 
 Use the stable disk paths in `/dev/disk/by-id/`. A name such as

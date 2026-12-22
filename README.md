@@ -11,7 +11,7 @@ change to all the machines.
  your computer                      your machines (NixOS)
 ┌──────────────┐   SSH   ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
 │ cluster.toml │ ──────► │ main         │ │ worker       │ │ storage      │
-│ computers    │         │ notebook     │ │ Bend jobs    │ │ data disks   │
+│ computers    │         │ notebook     │ │ aither jobs  │ │ data disks   │
 └──────────────┘         │ server       │ │ NVIDIA GPU   │ │              │
                          └──────┬───────┘ └──────┬───────┘ └──────┬───────┘
                                 └── /var/lib/aither/shared (NFS 4) ┘
@@ -26,7 +26,7 @@ machine can have more than one role.
 | Role | Count | What the machine gets |
 | --- | --- | --- |
 | `main` | 1 | The aither notebook server. It listens on `127.0.0.1:8888`; `computers notebook` opens an SSH tunnel to it. With no storage machine, the main also keeps the shared directory. |
-| `worker` | 1 or more | The Bend toolchain for jobs. With `gpu = "nvidia"`: the NVIDIA driver and Bend with CUDA. The `node` supervisor of aither will start jobs here (phase P2). |
+| `worker` | 1 or more | Runs jobs with `aither run`. With `gpu = "nvidia"` the machine also gets the NVIDIA driver. |
 | `storage` | 0 or 1 | The data disks (XFS, at `/var/lib/aither/disk-<n>`) and the shared directory on the first data disk. |
 
 Each machine also gets:
@@ -34,9 +34,11 @@ Each machine also gets:
 - NixOS, from the `nixos-unstable` pin of this repository.
 - SSH on the port of `cluster.toml`, for root, with keys only.
 - The user `aither` (uid 900, no login) and `/var/lib/aither`.
-- The pinned Bend (`bend2` 2.0.37, with clang) on the `PATH`.
-- The slice `aither.slice`: aither services and jobs can use 90 % of the
-  memory, so a large Bend compile cannot stop SSH.
+- One Rust binary on the `PATH`: `aither run`, `aither serve`,
+  `aither console` and `aither notebook`. The package includes Python 3
+  for notebook cells.
+- The slice `aither.slice`: aither services and jobs can use up to 90 % of
+  the memory, leaving room for SSH.
 - `/var/lib/aither/shared`: the shared directory. The share host exports it
   with NFS 4, and the other machines mount it when a program uses it.
 - `/etc/aither/cluster.json`: the cluster, for aither programs.
@@ -44,14 +46,13 @@ Each machine also gets:
 
 ## Start
 
-You need Nix with flakes on your computer (macOS or Linux), an SSH key, and
-access to the two private repositories (`aither` and `computers`).
+You need Nix with flakes on your computer (macOS or Linux) and an SSH key.
 
 1. Make a cluster directory. `init` puts your SSH public key in
    `cluster.toml`.
 
    ```sh
-   nix run git+ssh://git@github.com/aither-computer/computers -- init my-cluster
+   nix run github:aither-computer/computers -- init my-cluster
    cd my-cluster
    ```
 
@@ -173,6 +174,25 @@ configuration, see [`template/machines/README.md`](template/machines/README.md).
 `--dry-run` shows the commands of `install` and `deploy` and does not run
 them.
 
+## Notebooks and runs
+
+Open `iris.py` with `computers notebook`. The Python cells can run the
+same `aither` commands as a shell. For example, in the notebook directory:
+
+```sh
+aither run iris.csv --target target --runs runs
+aither serve --runs runs --port 8200
+```
+
+The server listens on `127.0.0.1:8200` on that machine. The exe.dev
+dashboard does not proxy it.
+
+The notebook directory is `/var/lib/aither/workspace/notebooks/` on NixOS
+and `/var/lib/aither/shared/workspace/notebooks/` on exe.dev. The server
+copies `iris.py` and `iris.csv` only when missing. On an upgrade your
+edits, data and older `.bend` files stay in place. The new server runs
+Python notebooks, not `.bend` files.
+
 ## How it works
 
 - **Install.** [nixos-anywhere](https://github.com/nix-community/nixos-anywhere)
@@ -212,9 +232,8 @@ them.
 HTTPS for each VM. A cluster with `backend = "exe"` runs there. NixOS
 cannot run on these VMs (exe.dev gives the kernel), so the VMs run the
 aither image: [exeuntu](https://github.com/boldsoftware/exeuntu) (Ubuntu,
-systemd, SSH, Tailscale) with layers from Nix. The layers hold the pinned
-Bend, the notebook server and the package folders of aither, from the same
-pins as a NixOS machine.
+systemd, SSH, Tailscale) with layers from Nix. The layers hold the same
+pinned `aither` package, examples and Python runtime as a NixOS machine.
 
 ```text
  your computer          exe.dev
@@ -226,7 +245,7 @@ pins as a NixOS machine.
         ┌────────────────────────────┼───────────────────────────┐
 ┌───────┴───────┐            ┌───────┴───────┐           ┌───────┴───────┐
 │ aither-main   │            │ aither-worker │           │ aither-storage│
-│ notebook      │            │ Bend jobs     │           │ shared dir    │
+│ notebook      │            │ aither jobs   │           │ shared dir    │
 └───────┬───────┘            └───────┬───────┘           └───────┬───────┘
         └──── /var/lib/aither/shared (NFS 4 over Tailscale) ─────┘
 ```
@@ -291,19 +310,17 @@ nix run . -- share link                  # or each person with a new link
   `pkgs/exe/`) reads `/etc/aither/node.json` and enables the units that
   the roles of the VM need. The notebook workspace is on the shared
   directory, so the notebooks stay when the main VM is replaced.
-- **Console and notebook.** The main runs the
-  [console](https://github.com/aither-computer/aither/tree/main/console)
-  (the dashboard of the cluster) on `127.0.0.1:8100` and the notebook on
+- **Console and notebook.** The main runs `aither console` (the dashboard
+  of the cluster) on `127.0.0.1:8100` and `aither notebook` on
   `127.0.0.1:8888`. nginx on `127.0.0.1:8000` sends `/` to the console
   and `/notebook/` to the notebook. The HTTPS proxy of exe.dev gives port
   8000 at `https://<cluster>-<main>.exe.xyz/`. The main is always
   private: each user logs in to exe.dev, and the console and the notebook
   check no token (`--open`). `share` gives a person (by email) or each
-  person with a link access; `share remove` takes it back. The notebook
-  keeps many notebooks: "New" in its menu bar makes one. The deploy
+  person with a link access; `share remove` takes it back. The deploy
   writes the facts of the console (`/etc/aither/console.csv`): the
-  cluster, the image, the machines with their tailnet addresses, and the
-  aither packages.
+  cluster, the image, the machines with their tailnet addresses and the
+  installed version of `aither`.
 - **Size.** The VMs of an exe.dev team share the CPU and memory of the
   team. The builder has 1 vCPU, 3GB and 40GB; the first image takes some
   minutes, because the builder copies exeuntu.
@@ -318,13 +335,9 @@ nix run . -- share link                  # or each person with a new link
 - exe.dev: each person who can open the main can run any code on it, on
   a VM of your tailnet. Share it only with people that you trust.
 
-- One main. Three mains with consensus come with the `raft` package of
-  aither (phase P2).
+- One main per cluster.
 - The shared directory uses NFS 4 with no encryption. Use it on a LAN that
   you trust, or on Tailscale.
-- The notebooks are the `.bend` files of
-  `/var/lib/aither/workspace/notebooks/`; the first is `demo.bend`. A
-  notebook there imports an aither package as `../tensor/tensor.bend`.
 - The GPU part evaluates, but no test on NVIDIA hardware has run yet.
 - `deploy` does not format a disk. A data disk that you add after the
   install stays empty and unmounted until a new install.
@@ -340,13 +353,12 @@ nix run . -- share link                  # or each person with a new link
   installer permits. On an other Linux, put your key in
   `/root/.ssh/authorized_keys` yourself.
 - The secrets are plain files on each machine. Root can read them.
-- The repositories are private, so the flake URLs use SSH.
 
 ## Development
 
 ```sh
-nix flake check              # the example clusters, the wrong files, the CLI
-nix build .#aither-notebook  # the notebook server, with the pinned Bend
+nix flake check      # clusters, rejected files, CLI, notebook upgrades
+nix build .#aither   # the Rust CLI and services
 ```
 
 `nix flake check` runs on macOS. It evaluates each machine of the clusters

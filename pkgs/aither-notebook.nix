@@ -1,35 +1,12 @@
-# The aither notebook server, compiled from the aither source with the
-# pinned Bend (bend2 in nixpkgs, with clang).
+# ExecStartPre runs as aither in the user's notebook directory on both
+# backends. A notebook and its data are editable and survive every restart.
 {
-  stdenvNoCC,
-  bend2,
-  src,
+  aither,
+  coreutils,
+  writeShellScript,
 }:
-stdenvNoCC.mkDerivation {
-  pname = "aither-notebook";
-  version = "0-unstable-${src.shortRev or "dirty"}";
-  inherit src;
-
-  nativeBuildInputs = [ bend2 ];
-  dontConfigure = true;
-
-  buildPhase = ''
-    runHook preBuild
-    export HOME=$TMPDIR
-    bend notebook/main.bend -o aither-notebook
-    runHook postBuild
-  '';
-
-  installPhase = ''
-    runHook preInstall
-    install -Dm755 aither-notebook $out/bin/aither-notebook
-    runHook postInstall
-  '';
-
-  meta = {
-    description = "The aither notebook server: a notebook for Bend, written in Bend";
-    homepage = "https://aither.computer";
-    mainProgram = "aither-notebook";
-    inherit (bend2.meta) platforms;
-  };
-}
+writeShellScript "aither-notebook-first-start" ''
+  umask 027
+  exec ${coreutils}/bin/cp --update=none --no-preserve=mode \
+    ${aither}/share/aither/examples/iris.{py,csv} .
+''

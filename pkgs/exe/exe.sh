@@ -223,7 +223,7 @@ exe_deploy() {
       {cluster: $c.name, backend: "exe.dev", image: $image, deployed: $deployed,
        machines: [split("\n")[] | select(. != "") | split("\t") as [$n, $a]
          | {name: $n, vm: $c.machines[$n].vm, roles: ($c.machines[$n].roles | join(" ")), tailnet: $a}],
-       links: [{title: "Notebook", path: "/notebook/", note: "Bend cells and markdown, on the shared directory."}]}')
+       links: [{title: "Notebook", path: "/notebook/", note: "Python notebooks on the shared directory."}]}')
   local -a order=("$host")
   for n in "${all[@]}"; do [[ $n == "$host" ]] || order+=("$n"); done
   for n in "${order[@]}"; do

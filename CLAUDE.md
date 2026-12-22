@@ -60,15 +60,15 @@ history and change (rotate) the secret.
 - The `aither` input follows aither `main`. A change in an aither pull
   request reaches the machines after it merges: `nix flake update aither`,
   then a deploy. Do not pin a branch: merged branches are deleted.
-- The notebook server, the console and the package layout come from the
-  aither repository (`~/projects/aither/aither`). A change of their flags,
-  ports or folders needs a change in `modules/notebook.nix`, `pkgs/` and
-  `pkgs/exe/image.nix`.
+- The aither input's `package.nix` provides one CLI for every role, with
+  Python on its path. `pkgs/aither-notebook.nix` seeds the two Iris files
+  on both backends. Never replace a file in the user's workspace.
 
 ## Gates
 
 - `nix flake check` (runs on macOS: evaluation only, no Linux build).
-- `nix build .#aither-notebook` after a change to `pkgs/aither-notebook.nix`.
+- `nix build .#aither` builds the CLI. To evaluate a local source before a
+  pin update, add `--override-input aither path:../aither`.
 - For a change to the install or deploy path, run the VM test of
   `tests/vm.md`. This Mac has no Linux builder; the VM builds its own system.
 - `~/projects/aither/aither-internal` is the cluster of the owner's own

@@ -17,7 +17,7 @@
 # the tailnet address of the share host, and this VM mounts it.
 #
 # writeShellApplication sets errexit, nounset and pipefail. The image sets
-# AITHER (the package folders of aither) and NFS (nfs-utils).
+# AITHER_VERSION to the version of the installed binary.
 
 NODE=/etc/aither/node.json
 STATE=/var/lib/aither
@@ -90,47 +90,21 @@ share_client() {
   "$SYSTEMCTL" restart aither-share.service
 }
 
-# The workspace has the layout of the aither repository, as on NixOS
-# machines: a notebook in notebooks/ imports ../tensor/tensor.bend. It is on
-# the shared directory, so the notebooks stay when the main VM is replaced.
+# The shared workspace survives replacement of the main VM. The notebook
+# unit installs missing examples without changing the rest of the workspace.
 # NFS maps root to nobody, so the user aither makes the files.
 notebook() {
   as_aither mkdir -p "$WORKSPACE/notebooks"
   as_aither chmod 0750 "$WORKSPACE" "$WORKSPACE/notebooks"
-  # The packages are copies, made again at each apply: bend 2.0.37 refuses
-  # an import ../x/y.bend that resolves into /nix/store ("the hub's files
-  # import the hub's"), so a symlink to the store does not work.
-  local p dest
-  for p in "$AITHER"/share/aither/*; do
-    [[ $(basename "$p") == examples ]] && continue
-    dest=$WORKSPACE/$(basename "$p")
-    as_aither rm -rf "$dest"
-    as_aither cp -r --no-preserve=mode,ownership "$p" "$dest"
-  done
-  # The notebooks and data of aither's examples/ (demo.bend, iris.bend,
-  # iris.csv, ...). A cell runs in the directory of its notebook, so
-  # iris.bend finds iris.csv beside it. A file that is there stays: a
-  # save made it the user's.
-  for p in "$AITHER"/share/aither/examples/*; do
-    [[ -f $p && ! -e $WORKSPACE/notebooks/$(basename "$p") ]] || continue
-    as_aither install -m 0640 "$p" "$WORKSPACE/notebooks/$(basename "$p")"
-  done
 }
 
-# The facts of the console (aither console/README.md): the rows of
-# node.json .console, then a row for each package folder of aither.
+# The facts of the console: the cluster, its machines and the installed CLI.
 console_facts() {
-  local p
-  {
-    jq -r '.console as $c
-      | (["cluster", $c.cluster, $c.backend, $c.image, $c.deployed] | @csv),
-        ($c.machines[] | ["machine", .name, .vm, .roles, .tailnet] | @csv),
-        ($c.links[] | ["link", .title, .path, .note] | @csv)' "$NODE"
-    for p in "$AITHER"/share/aither/*/VERSION; do
-      jq -rn --arg n "$(basename "$(dirname "$p")")" --arg v "$(head -n 1 "$p")" \
-        '["package", $n, $v] | @csv'
-    done
-  } >/etc/aither/console.csv.new
+  jq -r --arg version "$AITHER_VERSION" '.console as $c
+    | (["cluster", $c.cluster, $c.backend, $c.image, $c.deployed] | @csv),
+      ($c.machines[] | ["machine", .name, .vm, .roles, .tailnet] | @csv),
+      ($c.links[] | ["link", .title, .path, .note] | @csv),
+      (["package", "aither", $version] | @csv)' "$NODE" >/etc/aither/console.csv.new
   mv /etc/aither/console.csv.new /etc/aither/console.csv
 }
 
@@ -143,6 +117,13 @@ main_role() {
   for u in aither-notebook aither-console aither-edge; do
     "$SYSTEMCTL" enable "$u.service"
     "$SYSTEMCTL" restart "$u.service"
+  done
+  # A successful systemd start does not mean either service can open the
+  # copied workspace. Fail before the operator replaces the existing VMs.
+  local route
+  for route in / /notebook/; do
+    curl --fail --silent --show-error --retry 4 --retry-connrefused \
+      --max-time 5 --retry-max-time 20 --output /dev/null "http://127.0.0.1:8000$route"
   done
 }
 

@@ -52,9 +52,9 @@ let
     "only the main runs the notebook server" =
       three.alpha.config.systemd.services ? aither-notebook
       && !(three.beta.config.systemd.services ? aither-notebook);
-    "the GPU machine gets Bend with CUDA" =
-      lib.elem "CUDA_HOME" (three.beta.config.aither.bend.makeWrapperArgs or [ ])
-      && !(lib.elem "CUDA_HOME" (three.alpha.config.aither.bend.makeWrapperArgs or [ ]));
+    "only the GPU machine gets the NVIDIA driver" =
+      lib.elem "nvidia" three.beta.config.services.xserver.videoDrivers
+      && !(lib.elem "nvidia" three.alpha.config.services.xserver.videoDrivers);
     "SSH listens on the port of cluster.toml" = three.beta.config.services.openssh.ports == [ 2222 ];
     "a data disk mounts at disk-<n>" =
       three.vault.config.fileSystems ? "/var/lib/aither/disk-1"
@@ -135,6 +135,34 @@ in
     fi
     touch "$out"
   '';
+
+  # Exercise a clean start, an upgrade with older notebooks and data, and
+  # a restart after a user edits the new example.
+  workspace =
+    let
+      inherit (self.packages.${system}) aither;
+      firstStart = pkgs.callPackage ../pkgs/aither-notebook.nix { inherit aither; };
+    in
+    pkgs.runCommand "computers-notebook-workspace" { } ''
+      mkdir clean upgrade
+      cd clean
+      ${firstStart}
+      for f in iris.py iris.csv; do
+        cmp "$f" "${aither}/share/aither/examples/$f"
+        test -w "$f"
+      done
+      cd ../upgrade
+      echo saved > demo.bend
+      echo data > iris.csv
+      ${firstStart}
+      cmp iris.py ../clean/iris.py
+      echo edit > iris.py
+      ${firstStart}
+      test "$(cat demo.bend)" = saved
+      test "$(cat iris.csv)" = data
+      test "$(cat iris.py)" = edit
+      touch "$out"
+    '';
 
   inherit (self.packages.${system}) computers aither;
 }
