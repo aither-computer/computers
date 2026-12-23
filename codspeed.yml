@@ -1,0 +1,46 @@
+$schema: https://raw.githubusercontent.com/CodSpeedHQ/codspeed/refs/heads/main/schemas/codspeed.schema.json
+
+# Nix evaluations that users wait for, measured in walltime. The
+# expressions are in benches/eval.nix; the clusters are the examples of
+# tests/clusters. Run them with `codspeed run -m walltime`.
+options:
+  warmup-time: 1s
+  max-time: 5s
+
+benchmarks:
+  # Each command of the CLI reads the cluster first.
+  - name: read cluster.toml (three machines)
+    exec: nix eval --raw --file benches/eval.nix cluster.three
+
+  # A deploy evaluates the NixOS system of each machine.
+  - name: evaluate NixOS system (main)
+    exec: nix eval --raw --file benches/eval.nix nixos.three.alpha
+    options:
+      warmup-time: 0s
+      max-time: 20s
+
+  - name: evaluate NixOS system (worker with NVIDIA GPU)
+    exec: nix eval --raw --file benches/eval.nix nixos.three.beta
+    options:
+      warmup-time: 0s
+      max-time: 20s
+
+  - name: evaluate NixOS system (storage)
+    exec: nix eval --raw --file benches/eval.nix nixos.three.vault
+    options:
+      warmup-time: 0s
+      max-time: 20s
+
+  # An install evaluates the disk script of the machine.
+  - name: evaluate disk script (storage)
+    exec: nix eval --raw --file benches/eval.nix disko.three.vault
+    options:
+      warmup-time: 0s
+      max-time: 10s
+
+  # The exe.dev backend builds this image for its VMs.
+  - name: evaluate exe.dev image
+    exec: nix eval --raw --file benches/eval.nix image
+    options:
+      warmup-time: 0s
+      max-time: 10s
