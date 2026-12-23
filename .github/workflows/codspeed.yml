@@ -1,0 +1,29 @@
+name: CodSpeed
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  # Lets CodSpeed run the benchmarks on older commits.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # OIDC authentication with CodSpeed
+
+jobs:
+  benchmarks:
+    name: Run benchmarks
+    runs-on: codspeed-macro-x64-ryzen-9950x-ubuntu-24-04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - name: Fetch the flake inputs
+        run: |
+          nix eval --raw --file benches/eval.nix nixos.three.alpha
+          nix eval --raw --file benches/eval.nix image
+      - name: Run the benchmarks of codspeed.yml
+        uses: CodSpeedHQ/action@v5
+        with:
+          mode: walltime

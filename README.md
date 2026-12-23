@@ -1,5 +1,7 @@
 # computers
 
+[![CodSpeed](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://app.codspeed.io/aither-computer/computers?utm_source=badge)
+
 Install [aither](https://aither.computer) on machines that you own, or on
 VMs of [exe.dev](https://exe.dev). One file, `cluster.toml`, lists the
 machines and their roles. On your own machines, each machine runs NixOS,
@@ -371,3 +373,18 @@ in `tests/clusters/` (all roles, x86 and ARM, a GPU, Tailscale), checks
 facts about the wiring, and checks that each file in `tests/bad/` stops
 with a clear error. [`tests/vm.md`](tests/vm.md) installs a cluster of one
 machine in a QEMU VM on a Mac, with the real commands.
+
+### Benchmarks
+
+[CodSpeed](https://codspeed.io) measures the time of the Nix evaluations
+that users wait for: reading `cluster.toml` (each command of the CLI), the
+NixOS system and the disk script of a machine (a deploy, an install), and
+the exe.dev image. `codspeed.yml` lists them, and `benches/eval.nix` has
+the expressions, on the clusters of `tests/clusters/`. The workflow
+`.github/workflows/codspeed.yml` runs them on each pull request and on
+`main`, and CodSpeed reports a change in time on the pull request. To run
+them on Linux, with the [CodSpeed CLI](https://codspeed.io/docs/cli):
+
+```sh
+codspeed run -m walltime
+```

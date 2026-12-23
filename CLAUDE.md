@@ -67,6 +67,9 @@ history and change (rotate) the secret.
 ## Gates
 
 - `nix flake check` (runs on macOS: evaluation only, no Linux build).
+- CodSpeed (`codspeed.yml`, `benches/eval.nix`) times the evaluations of
+  a cluster, a machine and the image in CI, on each pull request. Keep
+  the attribute names of `benches/eval.nix`: they are the benchmarks.
 - `nix build .#aither` builds the CLI. To evaluate a local source before a
   pin update, add `--override-input aither path:../aither`.
 - For a change to the install or deploy path, run the VM test of
